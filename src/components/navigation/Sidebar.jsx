@@ -16,7 +16,10 @@ function Sidebar({ activePage, isLiveMonitoringActive, isCollapsed, onNavigate, 
           aria-label="VIBN dashboard"
           onClick={onNavigate}
         >
-          VIBN<span className="wordmark__period">.</span>MNL
+          <span className="wordmark__name">VIBN</span>
+          <span className="wordmark__suffix">
+            <span className="wordmark__period">.</span>MNL
+          </span>
         </a>
       </div>
 

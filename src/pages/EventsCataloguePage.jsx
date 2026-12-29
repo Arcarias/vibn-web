@@ -85,7 +85,7 @@ function EventsCataloguePage({ events, isLoading, loadError }) {
         </div>
         <button className="primary-button" type="button" disabled>
           <span aria-hidden="true">+</span>
-          Create event
+          New Event
         </button>
       </section>
 
