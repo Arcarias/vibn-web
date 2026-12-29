@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
+
+# Local AI tooling and assistant instructions
+.agents/
+.github/copilot-instructions.md
+skills-lock.json
