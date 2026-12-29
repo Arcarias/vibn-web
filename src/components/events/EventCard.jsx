@@ -17,12 +17,17 @@ function PeopleIcon() {
   );
 }
 
-function EventCard({ event }) {
+function EventCard({ event, onSelect }) {
   const isFinanciallyClosed =
     event.status === 'completed' || event.status === 'archived';
 
   return (
-    <article className={`event-card event-card--${event.status}`}>
+    <button
+      className={`event-card event-card--${event.status}`}
+      type="button"
+      aria-label={`View ${event.name} event details`}
+      onClick={() => onSelect(event)}
+    >
       <div className="event-card__topline">
         <span className={`event-status event-status--${event.status}`}>
           {event.status === 'ongoing' && <span className="live-dot" />}
@@ -57,7 +62,10 @@ function EventCard({ event }) {
           </span>
         )}
       </div>
-    </article>
+      <span className="event-card__action">
+        <span aria-hidden="true">↗</span>
+      </span>
+    </button>
   );
 }
 

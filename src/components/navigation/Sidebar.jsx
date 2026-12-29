@@ -3,7 +3,7 @@ import routes from '../../routes.js';
 const workspaceRoutes = routes.filter((route) => route.section === 'workspace');
 const monitoringRoutes = routes.filter((route) => route.section === 'monitoring');
 
-function Sidebar({ activePage, isCollapsed, onNavigate, onToggle }) {
+function Sidebar({ activePage, isLiveMonitoringActive, isCollapsed, onNavigate, onToggle }) {
   return (
     <aside
       className={`sidebar${isCollapsed ? ' sidebar--collapsed' : ''}`}
@@ -38,17 +38,32 @@ function Sidebar({ activePage, isCollapsed, onNavigate, onToggle }) {
         ))}
       </nav>
 
-      <p className="nav-heading nav-heading--spaced">Live Monitoring</p>
+      <p className="nav-heading nav-heading--spaced">
+        Live Monitoring
+        <span
+          className={`nav-heading__status-dot${isLiveMonitoringActive ? ' nav-heading__status-dot--active' : ''}`}
+          role="img"
+          aria-label={`Live monitoring ${isLiveMonitoringActive ? 'active' : 'inactive'}`}
+        />
+      </p>
       <p className="nav-group-note">Requires an ongoing event</p>
       <nav className="nav-list" aria-label="Live Monitoring">
         {monitoringRoutes.map((route) => (
           <a
-            className={`nav-item${activePage === route.id ? ' nav-item--active' : ''}`}
-            href={`#${route.id}`}
+            className={`nav-item${activePage === route.id ? ' nav-item--active' : ''}${isLiveMonitoringActive ? '' : ' nav-item--disabled'}`}
+            href={isLiveMonitoringActive ? `#${route.id}` : undefined}
             aria-current={activePage === route.id ? 'page' : undefined}
+            aria-disabled={!isLiveMonitoringActive}
+            tabIndex={isLiveMonitoringActive ? undefined : -1}
             title={route.label}
             key={route.id}
-            onClick={onNavigate}
+            onClick={(event) => {
+              if (!isLiveMonitoringActive) {
+                event.preventDefault();
+                return;
+              }
+              onNavigate();
+            }}
           >
             <span className={`nav-icon nav-icon--${route.icon}`} aria-hidden="true" />
             {route.label}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import EventCard from '../components/events/EventCard.jsx';
-import useEventCatalogue from '../hooks/useEventCatalogue.js';
+import EventDetailsDialog from '../components/events/EventDetailsDialog.jsx';
 
 const filters = ['All events', 'Drafted', 'Ongoing', 'Completed', 'Archived'];
 const filterStatuses = {
@@ -10,9 +10,9 @@ const filterStatuses = {
   Archived: 'archived',
 };
 
-function EventsCataloguePage() {
+function EventsCataloguePage({ events, isLoading, loadError }) {
   const [activeFilter, setActiveFilter] = useState('All events');
-  const { events, isLoading, loadError } = useEventCatalogue();
+  const [selectedEvent, setSelectedEvent] = useState(null);
   const catalogueRef = useRef(null);
   const visibleEvents =
     activeFilter === 'All events'
@@ -36,14 +36,34 @@ function EventsCataloguePage() {
       const maxScroll = track.scrollWidth - track.clientWidth;
       if (maxScroll <= 0) return;
 
-      const nextScroll = Math.max(
-        0,
-        Math.min(maxScroll, track.scrollLeft + event.deltaY),
-      );
+      event.preventDefault();
 
-      if (nextScroll !== track.scrollLeft) {
-        event.preventDefault();
+      const trackRect = track.getBoundingClientRect();
+      const scrollPadding = Number.parseFloat(
+        window.getComputedStyle(track).scrollPaddingLeft,
+      ) || 0;
+      const snapPoints = Array.from(track.querySelectorAll('.event-card'))
+        .map((card) => {
+          const cardLeft =
+            track.scrollLeft +
+            card.getBoundingClientRect().left -
+            trackRect.left -
+            track.clientLeft -
+            scrollPadding;
+          return Math.round(Math.max(0, Math.min(maxScroll, cardLeft)));
+        })
+        .filter((point, index, points) => points.indexOf(point) === index)
+        .sort((left, right) => left - right);
+      const nextScroll = event.deltaY > 0
+        ? snapPoints.find((point) => point > track.scrollLeft + 1)
+        : [...snapPoints].reverse().find((point) => point < track.scrollLeft - 1);
+
+      if (nextScroll == null) return;
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         track.scrollLeft = nextScroll;
+      } else {
+        track.scrollTo({ left: nextScroll, behavior: 'smooth' });
       }
     }
 
@@ -116,7 +136,11 @@ function EventsCataloguePage() {
             aria-label="Scrollable event cards"
           >
             {visibleEvents.map((event) => (
-              <EventCard event={event} key={event.id} />
+              <EventCard
+                event={event}
+                key={event.id}
+                onSelect={setSelectedEvent}
+              />
             ))}
           </div>
         ) : (
@@ -147,6 +171,12 @@ function EventsCataloguePage() {
         <span>VIBN ADMIN</span>
         <span>Events, made more manageable.</span>
       </footer>
+      {selectedEvent && (
+        <EventDetailsDialog
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+        />
+      )}
     </div>
   );
 }

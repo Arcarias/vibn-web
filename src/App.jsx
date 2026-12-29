@@ -1,17 +1,30 @@
 import AdminLayout from './layouts/AdminLayout.jsx';
 import EventsCataloguePage from './pages/EventsCataloguePage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import useEventCatalogue from './hooks/useEventCatalogue.js';
 import useHashRoute from './hooks/useHashRoute.js';
 
 function App() {
   const route = useHashRoute();
+  const { events, isLoading, loadError } = useEventCatalogue();
+  const isLiveMonitoringActive =
+    !isLoading &&
+    !loadError &&
+    events.some((event) => event.status === 'ongoing');
   const page =
     route.id === 'events'
-      ? <EventsCataloguePage />
+      ? <EventsCataloguePage
+          events={events}
+          isLoading={isLoading}
+          loadError={loadError}
+        />
       : <PlaceholderPage pageName={route.label} />;
 
   return (
-    <AdminLayout activePage={route.id}>
+    <AdminLayout
+      activePage={route.id}
+      isLiveMonitoringActive={isLiveMonitoringActive}
+    >
       {page}
     </AdminLayout>
   );

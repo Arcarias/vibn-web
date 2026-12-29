@@ -25,6 +25,10 @@ const previewEvents = [
     statusLabel: 'Completed',
     attendees: 612,
     revenue: 428500,
+    commissionReconciliation: {
+      hostManagers: 18637.5,
+      commissions: 18797.5,
+    },
   },
   {
     id: 'event-archived-01',

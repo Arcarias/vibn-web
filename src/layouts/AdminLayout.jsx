@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Sidebar from '../components/navigation/Sidebar.jsx';
 import TopBar from '../components/navigation/TopBar.jsx';
 
-function AdminLayout({ activePage, children }) {
+function AdminLayout({ activePage, isLiveMonitoringActive, children }) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() =>
     window.matchMedia('(max-width: 767px)').matches,
   );
@@ -29,6 +29,7 @@ function AdminLayout({ activePage, children }) {
     <div className="dashboard">
       <Sidebar
         activePage={activePage}
+        isLiveMonitoringActive={isLiveMonitoringActive}
         isCollapsed={isSidebarCollapsed}
         onNavigate={handleNavigation}
         onToggle={() => setIsSidebarCollapsed((collapsed) => !collapsed)}
