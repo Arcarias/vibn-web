@@ -1,5 +1,6 @@
 import AdminLayout from './layouts/AdminLayout.jsx';
 import EventsCataloguePage from './pages/EventsCataloguePage.jsx';
+import EventCreationPage from './pages/EventCreationPage.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import useEventCatalogue from './hooks/useEventCatalogue.js';
 import useHashRoute from './hooks/useHashRoute.js';
@@ -18,6 +19,8 @@ function App() {
           isLoading={isLoading}
           loadError={loadError}
         />
+      : route.id === 'event-create'
+      ? <EventCreationPage />
       : <PlaceholderPage pageName={route.label} />;
 
   return (

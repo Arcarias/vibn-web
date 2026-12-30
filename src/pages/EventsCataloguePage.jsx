@@ -13,11 +13,43 @@ const filterStatuses = {
 function EventsCataloguePage({ events, isLoading, loadError }) {
   const [activeFilter, setActiveFilter] = useState('All events');
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const filterRowRef = useRef(null);
   const catalogueRef = useRef(null);
   const visibleEvents =
     activeFilter === 'All events'
       ? events
       : events.filter((event) => event.status === filterStatuses[activeFilter]);
+
+  useEffect(() => {
+    const filterRow = filterRowRef.current;
+    if (!filterRow) return undefined;
+
+    function handleWheel(event) {
+      if (
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.deltaY === 0 ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      ) {
+        return;
+      }
+
+      const maxScroll = filterRow.scrollWidth - filterRow.clientWidth;
+      if (maxScroll <= 0) return;
+
+      event.preventDefault();
+      const nextScroll = Math.max(
+        0,
+        Math.min(maxScroll, filterRow.scrollLeft + event.deltaY),
+      );
+      filterRow.scrollLeft = nextScroll;
+    }
+
+    filterRow.addEventListener('wheel', handleWheel, { passive: false });
+    return () => {
+      filterRow.removeEventListener('wheel', handleWheel);
+    };
+  }, []);
 
   useEffect(() => {
     const track = catalogueRef.current;
@@ -83,10 +115,10 @@ function EventsCataloguePage({ events, isLoading, loadError }) {
             A clear view of every VibN night, from first draft to archive.
           </p>
         </div>
-        <button className="primary-button" type="button" disabled>
+        <a className="primary-button" href="#event-create">
           <span aria-hidden="true">+</span>
           New Event
-        </button>
+        </a>
       </section>
 
       <section className="catalogue-section" aria-labelledby="catalogue-title">
@@ -100,7 +132,13 @@ function EventsCataloguePage({ events, isLoading, loadError }) {
           </div>
         </div>
 
-        <div className="filter-row" role="group" aria-label="Filter events by status">
+        <div
+          className="filter-row"
+          ref={filterRowRef}
+          role="group"
+          aria-label="Filter events by status"
+          tabIndex={0}
+        >
           {filters.map((filter) => (
             <button
               className={`filter-chip${activeFilter === filter ? ' filter-chip--active' : ''}`}
