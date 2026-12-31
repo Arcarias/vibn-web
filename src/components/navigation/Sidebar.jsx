@@ -49,7 +49,7 @@ function Sidebar({ activePage, isLiveMonitoringActive, isCollapsed, onNavigate, 
           aria-label={`Live monitoring ${isLiveMonitoringActive ? 'active' : 'inactive'}`}
         />
       </p>
-      <p className="nav-group-note">Requires an ongoing event</p>
+      <p className="nav-group-note">Requires a published event</p>
       <nav className="nav-list" aria-label="Live Monitoring">
         {monitoringRoutes.map((route) => (
           <a

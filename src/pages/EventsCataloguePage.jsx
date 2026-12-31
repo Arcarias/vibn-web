@@ -3,9 +3,10 @@ import '../styles/event-catalogue.css';
 import EventCard from '../components/events/EventCard.jsx';
 import EventDetailsDialog from '../components/events/EventDetailsDialog.jsx';
 
-const filters = ['All events', 'Drafted', 'Ongoing', 'Completed', 'Archived'];
+const filters = ['All events', 'Drafted', 'Published', 'Ongoing', 'Completed', 'Archived'];
 const filterStatuses = {
   Drafted: 'draft',
+  Published: 'published',
   Ongoing: 'ongoing',
   Completed: 'completed',
   Archived: 'archived',

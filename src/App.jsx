@@ -11,7 +11,7 @@ function App() {
   const isLiveMonitoringActive =
     !isLoading &&
     !loadError &&
-    events.some((event) => event.status === 'ongoing');
+    events.some((event) => event.isLiveMonitoringActive);
   const page =
     route.id === 'events'
       ? <EventsCataloguePage

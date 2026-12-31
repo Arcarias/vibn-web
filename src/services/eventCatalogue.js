@@ -1,4 +1,14 @@
 // TODO: Replace preview records with a Supabase query once the event schema and access policies are ready.
+const eventStatusLabels = {
+  draft: 'Drafted',
+  published: 'Published',
+  ongoing: 'Ongoing',
+  completed: 'Completed',
+  archived: 'Archived',
+};
+
+const dateManagedStatuses = new Set(['published', 'ongoing', 'completed']);
+
 const previewEvents = [
   {
     id: 'event-draft-01',
@@ -44,4 +54,45 @@ const previewEvents = [
 
 export async function getEventCatalogue() {
   return previewEvents;
+}
+
+export function withEventLifecycleStatus(event, now = Date.now()) {
+  if (!dateManagedStatuses.has(event.status)) {
+    return { ...event, isLiveMonitoringActive: false };
+  }
+
+  const bookingStartsAt = Date.parse(event.bookingStartsAt);
+  const startAt = Date.parse(event.startAt);
+  const endAt = Date.parse(event.endAt);
+  if (
+    !Number.isFinite(bookingStartsAt) ||
+    !Number.isFinite(startAt) ||
+    !Number.isFinite(endAt) ||
+    bookingStartsAt > startAt ||
+    endAt <= startAt
+  ) {
+    return {
+      ...event,
+      isLiveMonitoringActive: event.status === 'ongoing',
+    };
+  }
+
+  const currentTime = now instanceof Date ? now.getTime() : now;
+  if (!Number.isFinite(currentTime)) return event;
+
+  const status = currentTime < bookingStartsAt
+    ? 'draft'
+    : currentTime < startAt
+    ? 'published'
+    : currentTime < endAt
+    ? 'ongoing'
+    : 'completed';
+
+  return {
+    ...event,
+    status,
+    statusLabel: eventStatusLabels[status],
+    isLiveMonitoringActive:
+      currentTime >= bookingStartsAt && currentTime < endAt,
+  };
 }

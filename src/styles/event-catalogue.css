@@ -192,6 +192,11 @@
   color: var(--color-accent-deep);
 }
 
+.event-status--published {
+  background: var(--color-slate-soft);
+  color: var(--color-slate);
+}
+
 .event-status--completed {
   background: var(--color-blue-soft);
   color: var(--color-blue);
