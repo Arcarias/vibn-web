@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import '../styles/event-catalogue.css';
 import EventCard from '../components/events/EventCard.jsx';
 import EventDetailsDialog from '../components/events/EventDetailsDialog.jsx';
 

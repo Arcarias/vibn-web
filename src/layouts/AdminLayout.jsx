@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Sidebar from '../components/navigation/Sidebar.jsx';
 import TopBar from '../components/navigation/TopBar.jsx';
+import '../styles/layout.css';
 
 function AdminLayout({ activePage, isLiveMonitoringActive, children }) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() =>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import '../styles/event-form.css';
 import DateTimePicker from '../components/forms/DateTimePicker.jsx';
 
 const ticketTypes = ['Pre-Sell', 'Early Bird', 'Regular', 'Walk-In'];
