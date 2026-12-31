@@ -46,6 +46,15 @@ npm run dev
 
 Vite prints the local URL in the terminal.
 
+## Deploy to GitHub Pages
+
+1. In the repository settings, open **Pages** and set the source to **GitHub Actions**.
+2. Push to `main` or run the **Deploy to GitHub Pages** workflow manually from the Actions tab.
+
+The workflow builds the app with the `/vibn-web/` asset base and publishes `dist/`. Hash-based navigation keeps page changes working on GitHub Pages without server-side route configuration. Local builds continue to use the root base path.
+
+The catalogue and event form are an interactive preview: catalogue records are in memory, and form submissions are not persisted. No Supabase credentials are required for the Pages preview.
+
 ## Available scripts
 
 | Command | Description |
