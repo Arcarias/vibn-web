@@ -2,17 +2,72 @@ import { useRef, useState } from 'react';
 import DateTimePicker from '../components/forms/DateTimePicker.jsx';
 
 const ticketTypes = ['Pre-Sell', 'Early Bird', 'Regular', 'Walk-In'];
+const tableBookingRoles = ['Managers', 'Hosts', 'Guests'];
 
 const initialForm = {
   eventName: '',
   eventVenue: '',
+  eventLocationUrl: '',
+  eventLocation: '',
   tableCount: '',
   minPax: '',
   maxPax: '',
   consumables: '',
+  tableBookingAccessRoles: [...tableBookingRoles],
+  bookingStartsAt: '',
   startAt: '',
   endAt: '',
 };
+
+function isGoogleMapsUrl(value) {
+  try {
+    const url = new URL(value);
+    const hostname = url.hostname.toLowerCase();
+    const isGoogleHost =
+      /^([a-z0-9-]+\.)*google\.[a-z.]+$/.test(hostname) ||
+      /^([a-z0-9-]+\.)*googlemaps\.[a-z.]+$/.test(hostname);
+    return (
+      url.protocol === 'https:' &&
+      (
+        hostname === 'maps.app.goo.gl' ||
+        hostname === 'goo.gl' ||
+        isGoogleHost
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
+function deriveLocationFromGoogleMapsUrl(value) {
+  try {
+    const url = new URL(value);
+    for (const key of ['q', 'query', 'destination', 'place']) {
+      const location = url.searchParams.get(key)?.trim();
+      if (location) return location.replace(/\+/g, ' ');
+    }
+
+    const placeMatch = url.pathname.match(/\/maps\/(?:place|search)\/([^/]+)/);
+    if (placeMatch?.[1]) {
+      return decodeURIComponent(placeMatch[1])
+        .replace(/\+/g, ' ')
+        .replace(/,+/g, ', ')
+        .replace(/,\s*,+/g, ', ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    const coordinatesMatch =
+      url.pathname.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) ||
+      url.pathname.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+    if (coordinatesMatch) {
+      return `${coordinatesMatch[1]}, ${coordinatesMatch[2]}`;
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
 
 const initialTicketOptions = Object.fromEntries(
   ticketTypes.map((ticketType) => [
@@ -39,11 +94,40 @@ function EventCreationPage() {
   const [ticketOptions, setTicketOptions] = useState(initialTicketOptions);
   const [tableTiers, setTableTiers] = useState(initialTableTiers);
   const [feedback, setFeedback] = useState('');
+  const [isLocationManuallyEdited, setIsLocationManuallyEdited] = useState(false);
   const formRef = useRef(null);
 
   function updateField(event) {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
+  }
+
+  function toggleTableBookingRole(role) {
+    setForm((current) => {
+      const hasRole = current.tableBookingAccessRoles.includes(role);
+      return {
+        ...current,
+        tableBookingAccessRoles: hasRole
+          ? current.tableBookingAccessRoles.filter((currentRole) => currentRole !== role)
+          : [...current.tableBookingAccessRoles, role],
+      };
+    });
+  }
+
+  function updateLocationUrl(value) {
+    const derivedLocation = deriveLocationFromGoogleMapsUrl(value);
+    setForm((current) => ({
+      ...current,
+      eventLocationUrl: value,
+      eventLocation: isLocationManuallyEdited
+        ? current.eventLocation
+        : derivedLocation,
+    }));
+  }
+
+  function updateLocation(value) {
+    setIsLocationManuallyEdited(true);
+    setForm((current) => ({ ...current, eventLocation: value }));
   }
 
   function updateTicketOption(ticketType, field, value) {
@@ -133,8 +217,18 @@ function EventCreationPage() {
     if (!formRef.current.reportValidity()) return;
     const action = event.nativeEvent.submitter?.value ?? 'draft';
 
-    if (!form.startAt || !form.endAt) {
-      setFeedback('Select the event start and end date and time.');
+    if (!isGoogleMapsUrl(form.eventLocationUrl)) {
+      setFeedback('Enter a valid Google Maps link.');
+      return;
+    }
+
+    if (!form.eventLocation.trim()) {
+      setFeedback('Enter an event location.');
+      return;
+    }
+
+    if (!form.bookingStartsAt || !form.startAt || !form.endAt) {
+      setFeedback('Select the booking start, event start, and event end date and time.');
       return;
     }
 
@@ -159,6 +253,22 @@ function EventCreationPage() {
 
     if (form.endAt <= form.startAt) {
       setFeedback('The end date and time must be after the start date and time.');
+      return;
+    }
+
+    if (form.bookingStartsAt > form.startAt) {
+      setFeedback('Booking start must be on or before the event start date and time.');
+      return;
+    }
+
+    const ticketBeforeBooking = ticketTypes.find((ticketType) => {
+      if (ticketType === 'Walk-In') return false;
+      return ticketOptions[ticketType].saleStart &&
+        ticketOptions[ticketType].saleStart < form.bookingStartsAt;
+    });
+
+    if (ticketBeforeBooking) {
+      setFeedback(`${ticketBeforeBooking} sale start cannot be before booking opens.`);
       return;
     }
 
@@ -231,6 +341,33 @@ function EventCreationPage() {
                 required
               />
             </label>
+
+            <label className="form-field">
+              <span>Event Location URL</span>
+              <input
+                type="url"
+                name="eventLocationUrl"
+                value={form.eventLocationUrl}
+                onChange={(event) => updateLocationUrl(event.target.value)}
+                placeholder="Paste a Google Maps link"
+                required
+              />
+              <small className="form-field__hint">
+                Google Maps location links are supported.
+              </small>
+            </label>
+
+            <label className="form-field">
+              <span>Event Location</span>
+              <input
+                type="text"
+                name="eventLocation"
+                value={form.eventLocation}
+                onChange={(event) => updateLocation(event.target.value)}
+                placeholder="Derived from the Google Maps link"
+                required
+              />
+            </label>
           </div>
         </section>
 
@@ -243,6 +380,20 @@ function EventCreationPage() {
           </div>
 
           <div className="event-create-schedule">
+            <fieldset className="schedule-block">
+              <legend>Booking</legend>
+              <div className="form-field">
+                <label htmlFor="booking-start">Booking Starts</label>
+                <DateTimePicker
+                  id="booking-start"
+                  label="Booking start"
+                  value={form.bookingStartsAt}
+                  onChange={(value) => setForm((current) => ({ ...current, bookingStartsAt: value }))}
+                  required
+                />
+              </div>
+            </fieldset>
+
             <fieldset className="schedule-block">
               <legend>Starts</legend>
               <div className="form-field">
@@ -341,6 +492,23 @@ function EventCreationPage() {
                 </div>
               </label>
             </div>
+
+            <fieldset className="table-booking-access">
+              <legend>Table booking access</legend>
+              <p>Choose which invited roles can book tables for this event.</p>
+              <div className="table-booking-access__options">
+                {tableBookingRoles.map((role) => (
+                  <label className="table-booking-access__option" key={role}>
+                    <input
+                      type="checkbox"
+                      checked={form.tableBookingAccessRoles.includes(role)}
+                      onChange={() => toggleTableBookingRole(role)}
+                    />
+                    <span>{role}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             <div className="table-tiers-heading">
               <div>

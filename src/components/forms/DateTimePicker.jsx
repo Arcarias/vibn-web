@@ -2,14 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const hourOptions = Array.from({ length: 12 }, (_, index) => String(index + 1));
-const minuteOptions = Array.from({ length: 60 }, (_, index) =>
-  String(index).padStart(2, '0'),
-);
+const minuteOptions = ['00', '15', '30', '45'];
 const periodOptions = ['AM', 'PM'];
+
+function normalizeMinute(value) {
+  const minute = Number(value);
+  const increment = Number.isFinite(minute)
+    ? Math.min(45, Math.round(minute / 15) * 15)
+    : 0;
+  return String(increment).padStart(2, '0');
+}
 
 function getCurrentTimeValue() {
   const now = new Date();
-  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return `${String(now.getHours()).padStart(2, '0')}:${normalizeMinute(now.getMinutes())}`;
 }
 
 function toDateValue(date) {
@@ -24,7 +30,7 @@ function getTimeParts(value) {
     const [hour, minute] = value.split(':').map(Number);
     return {
       hour: String(hour % 12 || 12),
-      minute: String(minute).padStart(2, '0'),
+      minute: normalizeMinute(minute),
       period: hour >= 12 ? 'PM' : 'AM',
     };
   }
@@ -32,14 +38,14 @@ function getTimeParts(value) {
   const now = new Date();
   return {
     hour: String(now.getHours() % 12 || 12),
-    minute: String(now.getMinutes()).padStart(2, '0'),
+    minute: normalizeMinute(now.getMinutes()),
     period: now.getHours() >= 12 ? 'PM' : 'AM',
   };
 }
 
 function toTimeValue({ hour, minute, period }) {
   const hour24 = Number(hour) % 12 + (period === 'PM' ? 12 : 0);
-  return `${String(hour24).padStart(2, '0')}:${minute}`;
+  return `${String(hour24).padStart(2, '0')}:${normalizeMinute(minute)}`;
 }
 
 function formatTime(value) {
