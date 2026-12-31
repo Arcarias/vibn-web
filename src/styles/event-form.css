@@ -712,3 +712,9 @@
   font-weight: 650;
 }
 
+.secondary-button--draft {
+  border-color: var(--color-subtle);
+  background: var(--color-surface-raised);
+  color: var(--color-accent-deep);
+}
+

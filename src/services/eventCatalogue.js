@@ -1,3 +1,4 @@
+// TODO: Replace preview records with a Supabase query once the event schema and access policies are ready.
 const previewEvents = [
   {
     id: 'event-draft-01',

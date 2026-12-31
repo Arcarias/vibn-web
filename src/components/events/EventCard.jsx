@@ -25,7 +25,9 @@ function EventCard({ event, onSelect }) {
     <button
       className={`event-card event-card--${event.status}`}
       type="button"
-      aria-label={`View ${event.name} event details`}
+      aria-label={event.status === 'draft'
+        ? `Open event creation page for ${event.name} draft`
+        : `View ${event.name} event details`}
       onClick={() => onSelect(event)}
     >
       <div className="event-card__topline">

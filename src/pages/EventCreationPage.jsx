@@ -290,6 +290,7 @@ function EventCreationPage() {
       return;
     }
 
+    // TODO: Persist the validated form, ticket, and table data to Supabase using the selected draft/publish action.
     setFeedback(
       action === 'publish'
         ? 'Event is ready to publish.'
@@ -747,7 +748,7 @@ function EventCreationPage() {
         <div className="event-create-actions">
           <a className="secondary-button" href="#events">Cancel</a>
           <button
-            className="secondary-button"
+            className="secondary-button secondary-button--draft"
             type="submit"
             name="formAction"
             value="draft"

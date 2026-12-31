@@ -21,6 +21,16 @@ function EventsCataloguePage({ events, isLoading, loadError }) {
       ? events
       : events.filter((event) => event.status === filterStatuses[activeFilter]);
 
+  function handleEventSelect(event) {
+    if (event.status === 'draft') {
+      // TODO: Fetch this draft from Supabase and hydrate the creation form before editing.
+      window.location.hash = '#event-create';
+      return;
+    }
+
+    setSelectedEvent(event);
+  }
+
   useEffect(() => {
     const filterRow = filterRowRef.current;
     if (!filterRow) return undefined;
@@ -163,6 +173,7 @@ function EventsCataloguePage({ events, isLoading, loadError }) {
         ) : loadError ? (
           <div className="catalogue-message catalogue-message--error" role="alert">
             <span>{loadError}</span>
+            {/* TODO: Retry the Supabase catalogue query directly instead of reloading the page. */}
             <button type="button" onClick={() => window.location.reload()}>
               Retry
             </button>
@@ -178,7 +189,7 @@ function EventsCataloguePage({ events, isLoading, loadError }) {
               <EventCard
                 event={event}
                 key={event.id}
-                onSelect={setSelectedEvent}
+                onSelect={handleEventSelect}
               />
             ))}
           </div>
@@ -188,6 +199,7 @@ function EventsCataloguePage({ events, isLoading, loadError }) {
           </div>
         )}
 
+        {/* TODO: Replace preview attendee counts with live Supabase data when the event schema is ready. */}
         <div className="catalogue-footnote">
           <span className="footnote-live-dot" />
           <span>Live attendee counts will connect when the Supabase data contract is ready.</span>
@@ -196,6 +208,7 @@ function EventsCataloguePage({ events, isLoading, loadError }) {
         </div>
       </section>
 
+      {/* TODO: Load attendee and financial summaries from Supabase when their schema is ready. */}
       <section className="dashboard-note" aria-label="Dashboard preview">
         <div className="note-icon" aria-hidden="true">↗</div>
         <div>
