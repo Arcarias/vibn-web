@@ -1,36 +1,22 @@
-import AdminLayout from './layouts/AdminLayout.jsx';
-import EventCreationPage from './pages/EventCreationPage.jsx';
-import EventsCataloguePage from './pages/EventsCataloguePage.jsx';
-import PlaceholderPage from './pages/PlaceholderPage.jsx';
-import useEventCatalogue from './hooks/useEventCatalogue.js';
-import useHashRoute from './hooks/useHashRoute.js';
+import { useEffect } from 'react';
+import AdminApp from './AdminApp.jsx';
+import LandingPage from './landing/LandingPage.jsx';
 
 function App() {
-  const route = useHashRoute();
-  const { events, isLoading, loadError } = useEventCatalogue();
-  const isLiveMonitoringActive =
-    !isLoading &&
-    !loadError &&
-    events.some((event) => event.isLiveMonitoringActive);
-  const page =
-    route.id === 'events'
-      ? <EventsCataloguePage
-          events={events}
-          isLoading={isLoading}
-          loadError={loadError}
-        />
-      : route.id === 'event-create'
-      ? <EventCreationPage />
-      : <PlaceholderPage pageName={route.label} />;
+  const basePath = new URL(import.meta.env.BASE_URL, window.location.origin)
+    .pathname.replace(/\/+$/, '');
+  const currentPath = window.location.pathname.replace(/\/+$/, '');
+  const isAdmin =
+    new URLSearchParams(window.location.search).has('admin') ||
+    currentPath === `${basePath}/admin`;
 
-  return (
-    <AdminLayout
-      activePage={route.id}
-      isLiveMonitoringActive={isLiveMonitoringActive}
-    >
-      {page}
-    </AdminLayout>
-  );
+  useEffect(() => {
+    document.title = isAdmin
+      ? 'Events catalogue · VIBN Admin'
+      : 'VibN Manila — Nightlife Events & Marketing';
+  }, [isAdmin]);
+
+  return isAdmin ? <AdminApp /> : <LandingPage />;
 }
 
 export default App;

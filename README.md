@@ -1,6 +1,6 @@
 # VIBN Admin
 
-A responsive event-management dashboard built with React and Vite. The current app provides an Events catalogue preview, status filters, and placeholder sections for other admin areas.
+A responsive VibN Manila public landing page and event-management dashboard built with React and Vite. The landing page is the default experience; the dashboard remains available at `/?admin#events`.
 
 ## Tech stack
 
@@ -51,7 +51,7 @@ Vite prints the local URL in the terminal.
 1. In the repository settings, open **Pages** and set the source to **GitHub Actions**.
 2. Push to `main` or run the **Deploy to GitHub Pages** workflow manually from the Actions tab.
 
-The workflow builds the app with the `/vibn-web/` asset base and publishes `dist/`. Hash-based navigation keeps page changes working on GitHub Pages without server-side route configuration. Local builds continue to use the root base path.
+The workflow builds the app with the `/vibn-web/` asset base and publishes `dist/`. The public landing page is served at the site root, and the dashboard is available at `/?admin#events` (or `/admin` when using a server with history fallback). Dashboard page navigation remains hash-based, so it works on GitHub Pages without server-side route configuration. Local builds continue to use the root base path.
 
 The catalogue and event form are an interactive preview: catalogue records are in memory, and form submissions are not persisted. No Supabase credentials are required for the Pages preview.
 
@@ -74,6 +74,7 @@ The catalogue and event form are an interactive preview: catalogue records are i
 
 ```text
 src/
+  landing/      Public landing page, visuals, fonts, and styles
   components/   Reusable UI components
   hooks/        React hooks for routes and catalogue state
   layouts/      Dashboard layout
@@ -81,4 +82,5 @@ src/
   pages/        Dashboard pages
   services/     Data access and preview data
   styles/       Global styles
+  AdminApp.jsx  Dashboard application
 ```
